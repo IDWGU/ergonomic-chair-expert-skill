@@ -61,3 +61,9 @@ htmlcov/
 # Temporary files
 tmp/
 temp/
+
+# Project-specific ignores
+.playwright-cli/
+data/
+output/
+bilibili_auth_state.json
