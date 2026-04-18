@@ -1,0 +1,46 @@
+name: Python Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, 3.10]
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Run tests
+      run: |
+        python test_chair_search.py
+    
+    - name: Verify knowledge base integrity
+      run: |
+        python -c "
+import sys
+sys.path.append('./tools')
+from chair_recommender import get_knowledge_stats
+stats = get_knowledge_stats()
+print(f'产品总数: {stats[\"total_products\"]}')
+print(f'品牌数量: {stats[\"brands_count\"]}')
+print('知识库加载成功！')
+        "
+    
+    - name: Check Python syntax
+      run: |
+        python -m py_compile tools/*.py
+    
+    - name: Run example script
+      run: |
+        python recommend_two_users.py
